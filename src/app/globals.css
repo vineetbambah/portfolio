@@ -7,13 +7,13 @@
   --paper: #fafaf9;
   --ink: #1c1917;
   --muted: #78716c;
-  --accent: #e2531f;
+  --accent: #1f7a4d;
 }
 .dark {
   --paper: #121110;
   --ink: #e7e5e4;
   --muted: #a8a29e;
-  --accent: #ff7a45;
+  --accent: #4fbf7f;
 }
 
 @theme inline {
