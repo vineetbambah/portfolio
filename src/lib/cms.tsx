@@ -21,6 +21,7 @@ export const BLOG_BASE = isProd ? BLOG_ORIGIN : "/blog";
 export type Profile = {
   name: string;
   githubUser: string;
+  tagline?: string;
   learning: string;
   email: string;
   socials: { label: string; url: string }[];

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import ResumeButton from "@/components/resume-button";
 import ThemeToggle from "@/components/theme-toggle";
+import SocialIcons from "@/components/social-icons";
 import { BLOG_BASE, formatDate, getPosts, getProfile } from "@/lib/cms";
 
 export const revalidate = 300;
@@ -21,8 +22,8 @@ export default async function Home() {
   const notes = posts.filter((p) => p.meta.type === "note");
   return (
     <div className="column flex flex-col py-8">
-      <div className="flex flex-row items-center justify-between">
-        <div className="flex flex-row space-x-4 items-center">
+      <header className="flex flex-row items-start justify-between">
+        <div className="flex flex-row gap-5 items-center">
           <Image
             src={`https://avatars.githubusercontent.com/${profile.githubUser}?s=160`}
             alt={profile.name}
@@ -31,13 +32,17 @@ export default async function Home() {
             className="rounded-full w-20 h-20"
             priority
           />
-          <div className="flex flex-col items-start space-y-2">
-            <h1 className="text-lg">{profile.name}</h1>
-            <ResumeButton />
+          <div className="flex flex-col items-start gap-1">
+            <h1 className="text-2xl">{profile.name}</h1>
+            {profile.tagline && <p className="text-base text-muted">{profile.tagline}</p>}
+            <div className="flex flex-row items-center gap-4 mt-1">
+              <SocialIcons socials={profile.socials} email={profile.email} rss={`${BLOG_BASE}/rss.xml`} />
+              <ResumeButton />
+            </div>
           </div>
         </div>
         <ThemeToggle />
-      </div>
+      </header>
 
       <p className="mt-8 text-muted">{profile.learning}</p>
 
@@ -75,14 +80,9 @@ export default async function Home() {
         </section>
       )}
 
-      <div className="mt-12 text-base">
-        <p>You can reach out to me at <a className="underline md:no-underline" href={`mailto:${profile.email}`}>{profile.email}</a></p>
-        <ul className="flex flex-row space-x-4 mt-2">
-          {profile.socials.map((s) => (
-            <li key={s.label}><a href={s.url} className="underline">{s.label}</a></li>
-          ))}
-        </ul>
-      </div>
+      <footer className="mt-16 pt-6 border-t border-muted/30 font-mono text-xs text-muted">
+        Built with Next.js · words live in <a href="https://github.com/vineetbambah/portfolio-cms" className="underline">portfolio-cms</a>
+      </footer>
     </div>
   );
 }
