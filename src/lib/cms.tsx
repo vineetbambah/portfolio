@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { cache } from "react";
 import path from "node:path";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -117,8 +118,9 @@ export async function getPost(slug: string) {
   return { slug, content, meta: frontmatter, readingMinutes, toc: tableOfContents(source) };
 }
 
-export async function getPosts() {
+// cache: layout, page and metadata all ask for the post list in one render.
+export const getPosts = cache(async () => {
   const slugs = (await blogFiles()).map((f) => f.replace(/\.mdx?$/, ""));
   const posts = (await Promise.all(slugs.map(getPost))).filter((p) => p !== null);
   return posts.sort((a, b) => +new Date(b.meta.date) - +new Date(a.meta.date));
-}
+});
