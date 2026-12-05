@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import StickerArt, { hasArt } from "@/components/sticker-art";
 
-export type Sticker = { text: string; bg?: string; fg?: string };
+// icon: one of the illustrations in sticker-art (coffee, football, mtb, nitj); otherwise a text pill.
+export type Sticker = { text: string; icon?: string; bg?: string; fg?: string };
 type Pos = { x: number; y: number }; // x: % of page width, y: px from top
 const KEY = "stickers-v1";
 
@@ -10,6 +12,13 @@ const home = (i: number): Pos => ({ x: i % 2 ? 80 + (i % 3) * 3 : 3 + (i % 3) * 
 const tilt = (i: number) => ((i * 37) % 17) - 8;
 
 function Face({ s, i, lifted }: { s: Sticker; i: number; lifted?: boolean }) {
+  if (hasArt(s.icon)) {
+    return (
+      <span className="sticker-wrap" style={{ rotate: lifted ? "0deg" : `${tilt(i)}deg` }} data-lifted={lifted || undefined}>
+        <StickerArt icon={s.icon!} label={s.text} />
+      </span>
+    );
+  }
   return (
     <span
       className="sticker"
