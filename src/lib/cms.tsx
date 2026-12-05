@@ -15,7 +15,8 @@ const REVALIDATE = 300; // site picks up CMS pushes within 5 minutes
 // Local preview: CMS_DIR=../portfolio-cms in .env.local reads from disk instead of GitHub.
 const LOCAL = process.env.CMS_DIR;
 
-const isProd = process.env.NODE_ENV === "production";
+// Only the live Vercel deployment links across domains; previews and local runs keep links on their own host.
+const isProd = process.env.VERCEL_ENV === "production";
 export const HOME = isProd ? "https://vineetbambah.com" : "/";
 export const BLOG_ORIGIN = "https://blog.vineetbambah.com";
 export const BLOG_BASE = isProd ? BLOG_ORIGIN : "/blog";
