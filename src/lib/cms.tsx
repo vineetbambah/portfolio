@@ -30,6 +30,7 @@ export type PostMeta = {
   youtubeId?: string;
   tags?: string[];
   draft?: boolean;
+  type?: "post" | "note"; // notes are short TIL-style entries, listed separately
 };
 
 async function read(p: string): Promise<string> {
@@ -74,8 +75,9 @@ const components = {
 export async function getPost(slug: string) {
   const file = (await blogFiles()).find((f) => f.replace(/\.mdx?$/, "") === slug);
   if (!file) return null;
+  const source = await read(`blogs/${file}`);
   const { content, frontmatter } = await compileMDX<PostMeta>({
-    source: await read(`blogs/${file}`),
+    source,
     components,
     options: {
       parseFrontmatter: true,
@@ -86,7 +88,8 @@ export async function getPost(slug: string) {
     },
   });
   if (frontmatter.draft) return null;
-  return { slug, content, meta: frontmatter };
+  const readingMinutes = Math.max(1, Math.round(source.split(/\s+/).length / 230));
+  return { slug, content, meta: frontmatter, readingMinutes };
 }
 
 export async function getPosts() {

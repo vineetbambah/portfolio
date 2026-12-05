@@ -5,8 +5,20 @@ import { BLOG_BASE, formatDate, getPosts, getProfile } from "@/lib/cms";
 
 export const revalidate = 300;
 
+// Posts arrive newest first, so years come out in descending order.
+function byYear<T extends { meta: { date: string | Date } }>(posts: T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const p of posts) {
+    const year = formatDate(p.meta.date).slice(0, 4);
+    groups.set(year, [...(groups.get(year) ?? []), p]);
+  }
+  return [...groups];
+}
+
 export default async function Home() {
   const [profile, posts] = await Promise.all([getProfile(), getPosts()]);
+  const writings = posts.filter((p) => p.meta.type !== "note");
+  const notes = posts.filter((p) => p.meta.type === "note");
   return (
     <div className="column flex flex-col py-8">
       <div className="flex flex-row items-center justify-between">
@@ -30,16 +42,38 @@ export default async function Home() {
       <p className="mt-8 text-muted">{profile.learning}</p>
 
       <section className="mt-12">
-        <h1 className="font-thin text-lg mb-2">Technical Writings</h1>
-        <ul className="space-y-3">
-          {posts.map(({ slug, meta }) => (
-            <li key={slug} className="flex flex-row justify-between gap-4">
-              <a href={`${BLOG_BASE}/${slug}`} className="hover:underline">{meta.title}</a>
-              <span className="font-mono text-sm text-muted shrink-0">{formatDate(meta.date)}</span>
-            </li>
-          ))}
-        </ul>
+        <h2 className="text-2xl mb-4">Technical Writings</h2>
+        {byYear(writings).map(([year, list]) => (
+          <div key={year} className="mt-6">
+            <h3 className="font-mono text-sm text-muted mb-2">{year}</h3>
+            <ul className="space-y-5">
+              {list.map(({ slug, meta, readingMinutes }) => (
+                <li key={slug}>
+                  <a href={`${BLOG_BASE}/${slug}`} className="text-xl hover:underline">{meta.title}</a>
+                  {meta.description && <p className="text-muted">{meta.description}</p>}
+                  <p className="font-mono text-xs text-muted mt-1">
+                    {formatDate(meta.date)} · {readingMinutes} min read{meta.youtubeId && " · ▶ video"}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
+
+      {notes.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-2xl mb-4">Notes</h2>
+          <ul className="space-y-2">
+            {notes.map(({ slug, meta }) => (
+              <li key={slug} className="flex flex-row justify-between gap-4">
+                <a href={`${BLOG_BASE}/${slug}`} className="hover:underline">{meta.title}</a>
+                <span className="font-mono text-xs text-muted shrink-0">{formatDate(meta.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-12 text-base">
         <p>You can reach out to me at <a className="underline md:no-underline" href={`mailto:${profile.email}`}>{profile.email}</a></p>
