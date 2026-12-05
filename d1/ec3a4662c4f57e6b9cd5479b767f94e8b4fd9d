@@ -1,0 +1,26 @@
+src/app/blog/page.tsx
+  s_c70fb5063b2bd6::t_254be073771862 7
+  s_c70fb5063b2bd6::t_fc229ed261426d 1-6
+src/app/blog/[slug]/page.tsx
+  s_c70fb5063b2bd6::t_254be073771862 1-49
+src/middleware.ts
+  s_c70fb5063b2bd6::t_254be073771862 1-26
+src/app/globals.css
+  s_c70fb5063b2bd6::t_00e7a5fcff4000 2-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d1ec3a4662c4f57e6b9cd5479b767f94e8b4fd9d",
+  "prompts": {},
+  "sessions": {
+    "s_c70fb5063b2bd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92b29831-4276-4e19-84ff-08be25a9b5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  }
+}
