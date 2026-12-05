@@ -1,0 +1,26 @@
+src/app/page.tsx
+  s_c70fb5063b2bd6::t_b08e0f11865686 8-17
+  s_c70fb5063b2bd6::t_1ad960fdbb02e9 20-21
+  s_c70fb5063b2bd6::t_b352fdc61ff2bb 45-61,64-76
+  s_c70fb5063b2bd6::t_869b27f851b1c9 77
+src/lib/cms.tsx
+  s_c70fb5063b2bd6::t_00a2db18a8382a 91-92
+  s_c70fb5063b2bd6::t_afd3bc9ce6bb8c 33
+  s_c70fb5063b2bd6::t_e95c320eda48d1 78,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b827c1fa99fcb7b680ea5b2ab1bfb91e0809008",
+  "prompts": {},
+  "sessions": {
+    "s_c70fb5063b2bd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92b29831-4276-4e19-84ff-08be25a9b5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  }
+}
