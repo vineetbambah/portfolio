@@ -107,7 +107,9 @@ export default async function Home() {
         <StickerRow stickers={stickers} />
 
         <footer className="mt-16 pt-6 border-t border-muted/30 font-mono text-xs text-muted">
-          Built with Next.js · words live in <a href="https://github.com/vineetbambah/portfolio-cms" className="underline">portfolio-cms</a>
+          Made with{" "}
+          <a href="https://claude.ai" className="font-semibold text-[#D97757] hover:text-[#D97757] hover:underline">Claude</a>
+          {" "}· words live in <a href="https://github.com/vineetbambah/portfolio-cms" className="underline">portfolio-cms</a>
           <span className="hidden md:inline"> · press <kbd className="border border-muted/40 rounded px-1">/</kbd> to jump anywhere</span>
         </footer>
       </div>
