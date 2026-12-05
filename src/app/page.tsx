@@ -2,6 +2,7 @@ import Image from "next/image";
 import ResumeButton from "@/components/resume-button";
 import ThemeToggle from "@/components/theme-toggle";
 import SocialIcons from "@/components/social-icons";
+import Scribble from "@/components/scribble";
 import { BLOG_BASE, formatDate, getPosts, getProfile } from "@/lib/cms";
 
 export const revalidate = 300;
@@ -66,7 +67,7 @@ export default async function Home() {
       </div>
 
       <section className="mt-12">
-        <h2 className="text-2xl mb-4">Technical Writings</h2>
+        <h2 className="text-2xl mb-4"><Scribble>Technical Writings</Scribble></h2>
         {byYear(writings).map(([year, list]) => (
           <div key={year} className="mt-6">
             <h3 className="font-mono text-sm text-muted mb-2">{year}</h3>
