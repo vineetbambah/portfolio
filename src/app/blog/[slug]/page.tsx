@@ -30,13 +30,13 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   const { meta, content } = post;
   return (
-    <article className="flex flex-col md:w-1/2 mx-auto p-8 md:px-0">
+    <article className="column flex flex-col py-8">
       <div className="flex flex-row items-center justify-between mb-8">
-        <a href={HOME} className="underline text-sm">← vineet bambah</a>
+        <a href={HOME} className="font-mono text-sm">← vineet bambah</a>
         <ThemeToggle />
       </div>
-      <h1 className="text-2xl mb-1">{meta.title}</h1>
-      <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(meta.date)}</p>
+      <h1 className="text-4xl leading-tight mb-2">{meta.title}</h1>
+      <p className="font-mono text-sm text-muted">{formatDate(meta.date)}</p>
       {meta.youtubeId && (
         <>
           <YouTube id={meta.youtubeId} />

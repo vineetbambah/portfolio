@@ -2,6 +2,52 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* One signature accent; change it here and everything follows. */
+:root {
+  --paper: #fafaf9;
+  --ink: #1c1917;
+  --muted: #78716c;
+  --accent: #e2531f;
+}
+.dark {
+  --paper: #121110;
+  --ink: #e7e5e4;
+  --muted: #a8a29e;
+  --accent: #ff7a45;
+}
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+
+::selection { background: var(--accent); color: #fff; }
+a { text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+
+/* Reading column: about half the screen on desktop, never wider than a comfortable line. */
+@utility column {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (width >= 48rem) { width: 50%; padding-inline: 0; }
+}
+
+.prose {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--ink);
+}
+
 /* rehype-pretty-code: code colours follow the light/dark theme */
 [data-rehype-pretty-code-figure] pre { background-color: var(--shiki-light-bg); }
 .dark [data-rehype-pretty-code-figure] pre { background-color: var(--shiki-dark-bg) !important; }
