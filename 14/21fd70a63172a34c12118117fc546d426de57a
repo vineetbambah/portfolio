@@ -1,0 +1,21 @@
+src/app/page.tsx
+  s_c70fb5063b2bd6::t_fd9a3fb6407e37 19-26,55-66
+src/lib/cms.tsx
+  s_c70fb5063b2bd6::t_0ce54802af714b 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1421fd70a63172a34c12118117fc546d426de57a",
+  "prompts": {},
+  "sessions": {
+    "s_c70fb5063b2bd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92b29831-4276-4e19-84ff-08be25a9b5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  }
+}
