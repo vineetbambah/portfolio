@@ -4,11 +4,16 @@ import StickerArt, { hasArt } from "@/components/sticker-art";
 
 // icon: one of the illustrations in sticker-art (coffee, football, mtb, nitj); otherwise a text pill.
 export type Sticker = { text: string; icon?: string; bg?: string; fg?: string };
-type Pos = { x: number; y: number }; // x: % of page width, y: px from top
-const KEY = "stickers-v1";
+// x: 0-100 across one gutter (0 = outer edge side, 100 = touching the gap), y: px from top
+type Pos = { side: "l" | "r"; x: number; y: number };
+const KEY = "stickers-v2"; // v1 saved page-wide x, which could put stickers over the content
+
+// A gutter is the space beside .column (50% wide, max 42rem: keep in sync with globals.css) minus a 1rem gap.
+const GUTTER = "calc((100% - min(50%, 42rem)) / 2 - 1rem)";
+const clamp = (v: number) => Math.min(100, Math.max(0, v));
 
 // Default spots alternate between the left and right gutters.
-const home = (i: number): Pos => ({ x: i % 2 ? 80 + (i % 3) * 3 : 3 + (i % 3) * 3, y: 140 + Math.floor(i / 2) * 170 });
+const home = (i: number): Pos => ({ side: i % 2 ? "r" : "l", x: [25, 70, 45][i % 3], y: 140 + Math.floor(i / 2) * 170 });
 const tilt = (i: number) => ((i * 37) % 17) - 8;
 
 function Face({ s, i, lifted }: { s: Sticker; i: number; lifted?: boolean }) {
@@ -33,20 +38,26 @@ function Face({ s, i, lifted }: { s: Sticker; i: number; lifted?: boolean }) {
 /** Desktop: draggable stickers in the page gutters, positions remembered per visitor. */
 export function StickerBoard({ stickers }: { stickers: Sticker[] }) {
   const board = useRef<HTMLDivElement>(null);
-  const grab = useRef<{ key: string; dx: number; dy: number } | null>(null);
+  const grab = useRef<{ key: string; dx: number; dy: number; w: number } | null>(null);
   const [pos, setPos] = useState<Record<string, Pos>>({});
   const [lifted, setLifted] = useState<string | null>(null);
 
   useEffect(() => {
     try { setPos(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* bad saved data: use defaults */ }
+    localStorage.removeItem("stickers-v1");
   }, []);
 
   const move = (e: React.PointerEvent) => {
     const g = grab.current, r = board.current?.getBoundingClientRect();
     if (!g || !r) return;
-    const x = Math.min(95, Math.max(0, ((e.clientX - r.left - g.dx) / r.width) * 100));
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const gutter = (r.width - Math.min(r.width / 2, 42 * rem)) / 2 - rem;
+    const side = e.clientX - r.left < r.width / 2 ? "l" : "r";
+    const start = side === "l" ? 0 : r.width - gutter;
+    // Same maths as the CSS below: left = gutter * x%, shifted back by x% of the sticker's own width.
+    const x = gutter > g.w ? clamp(((e.clientX - r.left - start - g.dx) / (gutter - g.w)) * 100) : 0;
     const y = Math.max(0, e.clientY - r.top - g.dy);
-    setPos((p) => ({ ...p, [g.key]: { x, y } }));
+    setPos((p) => ({ ...p, [g.key]: { side, x, y } }));
   };
 
   const drop = () => {
@@ -59,15 +70,16 @@ export function StickerBoard({ stickers }: { stickers: Sticker[] }) {
     <div ref={board} className="absolute inset-0 hidden md:block pointer-events-none overflow-hidden" aria-hidden>
       {stickers.map((s, i) => {
         const p = pos[s.text] ?? home(i);
+        const left = p.side === "l" ? `calc(${GUTTER} * ${p.x / 100})` : `calc(100% - ${GUTTER} + ${GUTTER} * ${p.x / 100})`;
         return (
           <div
             key={s.text}
             className="absolute pointer-events-auto touch-none cursor-grab active:cursor-grabbing select-none"
-            style={{ left: `${p.x}%`, top: p.y, zIndex: lifted === s.text ? 50 : 10 }}
+            style={{ left, translate: `-${p.x}% 0`, top: p.y, zIndex: lifted === s.text ? 50 : 10 }}
             onPointerDown={(e) => {
               const el = e.currentTarget.getBoundingClientRect();
               e.currentTarget.setPointerCapture(e.pointerId);
-              grab.current = { key: s.text, dx: e.clientX - el.left, dy: e.clientY - el.top };
+              grab.current = { key: s.text, dx: e.clientX - el.left, dy: e.clientY - el.top, w: el.width };
               setLifted(s.text);
             }}
             onPointerMove={move}
