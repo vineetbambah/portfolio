@@ -2,6 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
+import GithubSlugger from "github-slugger";
 import YouTube from "@/components/youtube";
 
 const REPO = "vineetbambah/portfolio-cms";
@@ -31,6 +34,7 @@ export type PostMeta = {
   tags?: string[];
   draft?: boolean;
   type?: "post" | "note"; // notes are short TIL-style entries, listed separately
+  citation?: boolean; // show a "Cite this post" BibTeX block
 };
 
 async function read(p: string): Promise<string> {
@@ -67,10 +71,26 @@ const components = {
   // Relative image paths in posts point into the CMS repo's blogs/ folder.
   img: (p: React.ComponentProps<"img">) => {
     const src = typeof p.src === "string" && !/^https?:/.test(p.src) ? `${RAW}/blogs/${p.src.replace(/^\.?\//, "")}` : p.src;
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img {...p} src={src} alt={p.alt ?? ""} />;
+    // ![alt](src "caption") renders the title as a caption; spans because markdown wraps images in <p>.
+    return (
+      <span className="block my-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img {...p} src={src} alt={p.alt ?? ""} title={undefined} className="mx-auto my-0" />
+        {p.title && <span className="block text-center text-sm text-muted mt-2">{p.title}</span>}
+      </span>
+    );
   },
 };
+
+// ## and ### headings, with the same ids rehype-slug gives them.
+function tableOfContents(source: string) {
+  const slugger = new GithubSlugger();
+  const body = source.replace(/^---[\s\S]*?---/, "").replace(/```[\s\S]*?```/g, "");
+  return [...body.matchAll(/^(#{2,3})\s+(.+)$/gm)].map(([, hashes, raw]) => {
+    const text = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").trim();
+    return { depth: hashes.length, text, id: slugger.slug(text) };
+  });
+}
 
 export async function getPost(slug: string) {
   const file = (await blogFiles()).find((f) => f.replace(/\.mdx?$/, "") === slug);
@@ -83,13 +103,14 @@ export async function getPost(slug: string) {
       parseFrontmatter: true,
       mdxOptions: {
         format: file.endsWith(".mdx") ? "mdx" : "md",
-        rehypePlugins: [[rehypePrettyCode, { theme: { light: "github-light", dark: "github-dark" } }]],
+        remarkPlugins: [remarkGfm], // footnotes, tables, task lists
+        rehypePlugins: [rehypeSlug, [rehypePrettyCode, { theme: { light: "github-light", dark: "github-dark" } }]],
       },
     },
   });
   if (frontmatter.draft) return null;
   const readingMinutes = Math.max(1, Math.round(source.split(/\s+/).length / 230));
-  return { slug, content, meta: frontmatter, readingMinutes };
+  return { slug, content, meta: frontmatter, readingMinutes, toc: tableOfContents(source) };
 }
 
 export async function getPosts() {
