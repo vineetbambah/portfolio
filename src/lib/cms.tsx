@@ -6,6 +6,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import GithubSlugger from "github-slugger";
 import YouTube from "@/components/youtube";
+import type { Sticker } from "@/components/stickers";
 
 const REPO = "vineetbambah/portfolio-cms";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
@@ -26,6 +27,7 @@ export type Profile = {
   learningUpdated?: string; // YYYY-MM-DD, shown as "updated N days ago"
   email: string;
   socials: { label: string; url: string }[];
+  stickers?: Sticker[];
 };
 
 export type PostMeta = {
