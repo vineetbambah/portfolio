@@ -1,0 +1,19 @@
+src/app/not-found.tsx
+  s_c70fb5063b2bd6::t_43e5dd799f7cb5 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd0a11fa3c52e76c64882b76350969810083fe00",
+  "prompts": {},
+  "sessions": {
+    "s_c70fb5063b2bd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92b29831-4276-4e19-84ff-08be25a9b5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  }
+}
