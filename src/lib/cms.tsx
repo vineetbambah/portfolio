@@ -23,6 +23,7 @@ export type Profile = {
   githubUser: string;
   tagline?: string;
   learning: string;
+  learningUpdated?: string; // YYYY-MM-DD, shown as "updated N days ago"
   email: string;
   socials: { label: string; url: string }[];
 };

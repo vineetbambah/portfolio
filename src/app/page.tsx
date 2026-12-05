@@ -16,6 +16,14 @@ function byYear<T extends { meta: { date: string | Date } }>(posts: T[]): [strin
   return [...groups];
 }
 
+function timeAgo(date: string) {
+  const days = Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 60) return `${days} days ago`;
+  return `${Math.floor(days / 30)} months ago`;
+}
+
 export default async function Home() {
   const [profile, posts] = await Promise.all([getProfile(), getPosts()]);
   const writings = posts.filter((p) => p.meta.type !== "note");
@@ -44,7 +52,18 @@ export default async function Home() {
         <ThemeToggle />
       </header>
 
-      <p className="mt-8 text-muted">{profile.learning}</p>
+      <div className="mt-10 flex flex-row items-baseline gap-3">
+        <span className="relative flex h-2.5 w-2.5 shrink-0 translate-y-[-2px]" aria-hidden>
+          <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
+        </span>
+        <p>
+          {profile.learning}
+          {profile.learningUpdated && (
+            <span className="font-mono text-xs text-muted ml-2 whitespace-nowrap">updated {timeAgo(profile.learningUpdated)}</span>
+          )}
+        </p>
+      </div>
 
       <section className="mt-12">
         <h2 className="text-2xl mb-4">Technical Writings</h2>
