@@ -1,0 +1,28 @@
+src/components/sticker-art.tsx
+  h_c295a0d948c060 47,55
+  s_c70fb5063b2bd6::t_c087b4602418e3 69
+  s_c70fb5063b2bd6::t_27b4a3363c6fc0 42,44,48-54,56-57
+src/app/globals.css
+  s_c70fb5063b2bd6::t_27b4a3363c6fc0 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "76c3789caa8e2b41fec499bd272112343bd3d35d",
+  "prompts": {},
+  "humans": {
+    "h_c295a0d948c060": {
+      "author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  },
+  "sessions": {
+    "s_c70fb5063b2bd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92b29831-4276-4e19-84ff-08be25a9b5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vineet Bambah <vbambah@entnt.in>"
+    }
+  }
+}
