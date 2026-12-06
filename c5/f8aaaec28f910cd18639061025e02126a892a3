@@ -1,0 +1,21 @@
+src/components/stickers.tsx
+  s_84fdb2f47fa44f::t_762c77f015007a 44-46,53-95
+  s_84fdb2f47fa44f::t_176fe2de756843 123
+  s_84fdb2f47fa44f::t_bcad86138d0adb 129-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c5f8aaaec28f910cd18639061025e02126a892a3",
+  "prompts": {},
+  "sessions": {
+    "s_84fdb2f47fa44f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82536be8-86d5-4a90-a8bd-ffd0e29829ac",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
