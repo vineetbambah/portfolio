@@ -5,7 +5,7 @@ const ResumeButton = () => {
   };
 
   return (
-   <button className="p-2 border-1 rounded-full" onClick={handleClick}>
+   <button className="font-mono text-xs px-3 py-1 border rounded-full hover:text-accent" onClick={handleClick}>
     resume
     </button>
   );
