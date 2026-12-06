@@ -7,6 +7,7 @@ export type Command = { label: string; hint: string; href?: string; action?: "th
 /** ⌘K / Ctrl+K / "/" opens a jump-to menu for posts, links and actions. */
 export default function CommandPalette({ commands, email }: { commands: Command[]; email: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const { resolvedTheme, setTheme } = useTheme();
@@ -26,6 +27,11 @@ export default function CommandPalette({ commands, email }: { commands: Command[
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Keep the arrow-key selection visible inside the scrolling list.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   const run = (c: Command | undefined) => {
     if (!c) return;
@@ -55,7 +61,7 @@ export default function CommandPalette({ commands, email }: { commands: Command[
         aria-label="Search commands"
         className="w-full bg-transparent px-4 py-3 font-mono text-sm outline-none border-b border-muted/30"
       />
-      <ul className="max-h-80 overflow-y-auto py-2" role="listbox">
+      <ul ref={list} className="max-h-80 overflow-y-auto py-2" role="listbox">
         {results.length === 0 && <li className="px-4 py-2 font-mono text-sm text-muted">Nothing here. Yet.</li>}
         {results.map((c, i) => (
           <li
