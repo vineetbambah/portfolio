@@ -41,11 +41,57 @@ export function StickerBoard({ stickers }: { stickers: Sticker[] }) {
   const grab = useRef<{ key: string; dx: number; dy: number; w: number } | null>(null);
   const [pos, setPos] = useState<Record<string, Pos>>({});
   const [lifted, setLifted] = useState<string | null>(null);
+  const els = useRef<(HTMLDivElement | null)[]>([]);
+  // Per sticker: drift offset (px) and velocity on top of its saved spot, applied as a transform outside React.
+  const drift = useRef<{ ox: number; oy: number; vx: number; vy: number }[]>([]);
 
   useEffect(() => {
     try { setPos(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* bad saved data: use defaults */ }
     localStorage.removeItem("stickers-v1");
   }, []);
+
+  // Wander slowly around the saved spot, and flee the cursor when it comes close.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let mx = -1e4, my = -1e4, raf = 0;
+    const onMove = (e: PointerEvent) => { mx = e.clientX; my = e.clientY; };
+    const onLeave = () => { mx = my = -1e4; };
+    window.addEventListener("pointermove", onMove);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const r = board.current?.getBoundingClientRect();
+      if (!r || !r.width) return; // hidden on mobile
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const gutter = (r.width - Math.min(r.width / 2, 42 * rem)) / 2 - rem;
+      const s = t / 1000;
+      els.current.forEach((el, i) => {
+        if (!el || grab.current?.key === stickers[i]?.text) return; // hold still while dragged
+        const m = (drift.current[i] ??= { ox: 0, oy: 0, vx: 0, vy: 0 });
+        const b = el.getBoundingClientRect();
+        // Spring towards a slowly orbiting target, each sticker on its own rhythm.
+        let fx = (Math.sin(s * (0.3 + i * 0.07) + i * 2) * 24 - m.ox) * 0.01;
+        let fy = (Math.cos(s * (0.25 + i * 0.05) + i) * 24 - m.oy) * 0.01;
+        const dx = b.left + b.width / 2 - mx, dy = b.top + b.height / 2 - my, d = Math.hypot(dx, dy) || 1;
+        if (d < 140) { const f = (1 - d / 140) * 1.5; fx += (dx / d) * f; fy += (dy / d) * f; }
+        m.vx = (m.vx + fx) * 0.9;
+        m.vy = (m.vy + fy) * 0.9;
+        // Keep it inside its own gutter so it never runs over the content.
+        const baseL = b.left - r.left - m.ox, baseT = b.top - r.top - m.oy;
+        const start = baseL + b.width / 2 < r.width / 2 ? 0 : r.width - gutter;
+        m.ox = Math.min(start + gutter - b.width - baseL, Math.max(start - baseL, m.ox + m.vx));
+        m.oy = Math.max(-baseT, m.oy + m.vy);
+        el.style.transform = `translate(${m.ox}px, ${m.oy}px) rotate(${m.vx * 3}deg)`;
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [stickers]);
 
   const move = (e: React.PointerEvent) => {
     const g = grab.current, r = board.current?.getBoundingClientRect();
@@ -74,12 +120,15 @@ export function StickerBoard({ stickers }: { stickers: Sticker[] }) {
         return (
           <div
             key={s.text}
+            ref={(el) => { els.current[i] = el; }}
             className="absolute pointer-events-auto touch-none cursor-grab active:cursor-grabbing select-none"
             style={{ left, translate: `-${p.x}% 0`, top: p.y, zIndex: lifted === s.text ? 50 : 10 }}
             onPointerDown={(e) => {
               const el = e.currentTarget.getBoundingClientRect();
               e.currentTarget.setPointerCapture(e.pointerId);
-              grab.current = { key: s.text, dx: e.clientX - el.left, dy: e.clientY - el.top, w: el.width };
+              const m = drift.current[i];
+              // Measure from the saved spot, not the drifted one, so the sticker doesn't jump when grabbed.
+              grab.current = { key: s.text, dx: e.clientX - el.left + (m?.ox ?? 0), dy: e.clientY - el.top + (m?.oy ?? 0), w: el.width };
               setLifted(s.text);
             }}
             onPointerMove={move}
